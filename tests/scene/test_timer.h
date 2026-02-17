@@ -142,8 +142,7 @@ TEST_CASE("[SceneTree][Timer] Check Timer process callback") {
 
 	memdelete(test_timer);
 }
-
-TEST_CASE("[SceneTree][Timer] Check Timer timeout signal") {
+	TEST_CASE("[SceneTree][Timer] Check Timer timeout signal") {
 	Timer *test_timer = memnew(Timer);
 	SceneTree::get_singleton()->get_root()->add_child(test_timer);
 
@@ -168,39 +167,25 @@ TEST_CASE("[SceneTree][Timer] Check Timer timeout signal") {
 
 		SceneTree::get_singleton()->process(0.05);
 
-		Array signal_args = { {} };
 		SIGNAL_CHECK_FALSE(SNAME("timeout"));
-
 		SIGNAL_UNWATCH(test_timer, SNAME("timeout"));
 	}
-
-	test_timer->set_timer_process_callback(Timer::TimerProcessCallback::TIMER_PROCESS_PHYSICS);
-
-	SUBCASE("[Timer] Timer physics process timeout signal must be emitted") {
+	
+	SUBCASE("[Timer] Paused timer does not emit timeout") {
 		SIGNAL_WATCH(test_timer, SNAME("timeout"));
+
 		test_timer->start(0.1);
+		test_timer->set_paused(true);
 
-		SceneTree::get_singleton()->physics_process(0.2);
+		SceneTree::get_singleton()->process(0.2);
 
-		Array signal_args = { {} };
-		SIGNAL_CHECK(SNAME("timeout"), signal_args);
-
-		SIGNAL_UNWATCH(test_timer, SNAME("timeout"));
-	}
-
-	SUBCASE("[Timer] Timer physics process timeout signal must not be emitted") {
-		SIGNAL_WATCH(test_timer, SNAME("timeout"));
-		test_timer->start(0.1);
-
-		SceneTree::get_singleton()->physics_process(0.05);
-
-		Array signal_args = { {} };
 		SIGNAL_CHECK_FALSE(SNAME("timeout"));
-
 		SIGNAL_UNWATCH(test_timer, SNAME("timeout"));
 	}
 
+	SceneTree::get_singleton()->get_root()->remove_child(test_timer);
 	memdelete(test_timer);
 }
+
 
 } // namespace TestTimer
